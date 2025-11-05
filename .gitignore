@@ -37,9 +37,31 @@ ENV/
 .env
 .env.local
 
-# Output files (optional - uncomment if you don't want to track output files)
-# *_transcription.txt
-# *_summary.txt
+# Output files
+*_transcription.txt
+*_summary.txt
+
+# Audio files
+*.mp3
+*.mp4
+*.m4a
+*.wav
+*.flac
+*.aac
+*.ogg
+*.wma
+*.mka
+*.opus
+*.webm
+*.avi
+*.mov
+*.mkv
+*.mpeg
+*.mpg
+*.3gp
+*.amr
+*.au
+*.ra
 
 # OS
 .DS_Store
