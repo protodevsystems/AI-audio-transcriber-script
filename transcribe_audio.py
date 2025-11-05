@@ -12,6 +12,10 @@ import argparse
 from pathlib import Path
 from openai import OpenAI
 import logging
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Configure logging
 logging.basicConfig(
@@ -130,7 +134,7 @@ def main():
         "--api-key",
         type=str,
         default=None,
-        help="OpenAI API key (default: uses OPENAI_API_KEY environment variable)"
+        help="OpenAI API key (default: uses OPENAI_API_KEY from .env file or environment variable)"
     )
     
     args = parser.parse_args()
@@ -143,10 +147,10 @@ def main():
     
     logger.info(f"Processing audio file: {audio_path}")
     
-    # Get API key
-    api_key = args.api_key or os.getenv("OPENAI_API_KEY")
+    # Get API key (priority: command-line arg > .env file > environment variable)
+    api_key = args.api_key or os.getenv("OPENAI_API_KEY") or os.getenv("OPENAPI_KEY")
     if not api_key:
-        logger.error("OpenAI API key not found. Set OPENAI_API_KEY environment variable or use --api-key flag")
+        logger.error("OpenAI API key not found. Set OPENAI_API_KEY in .env file, environment variable, or use --api-key flag")
         sys.exit(1)
     
     # Initialize OpenAI client

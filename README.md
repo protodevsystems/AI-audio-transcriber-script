@@ -28,7 +28,18 @@ pip install -r requirements.txt
 ```
 
 3. Set up your OpenAI API key:
-   - Option 1: Set as environment variable
+   - Option 1: Create a `.env` file in the project root (recommended)
+   ```bash
+   # Create .env file
+   echo "OPENAI_API_KEY=your-api-key-here" > .env
+   ```
+   
+   Or manually create a `.env` file with:
+   ```
+   OPENAI_API_KEY=your-api-key-here
+   ```
+   
+   - Option 2: Set as environment variable
    ```bash
    # Windows (PowerShell)
    $env:OPENAI_API_KEY="your-api-key-here"
@@ -40,7 +51,7 @@ pip install -r requirements.txt
    export OPENAI_API_KEY="your-api-key-here"
    ```
    
-   - Option 2: Pass it as a command-line argument (see Usage)
+   - Option 3: Pass it as a command-line argument (see Usage)
 
 ## Usage
 
@@ -70,10 +81,12 @@ This will create two files in the same directory as the input file:
   python transcribe_audio.py recording.mp3 --model gpt-4
   ```
 
-- `--api-key`: Provide API key directly (if not using environment variable)
+- `--api-key`: Provide API key directly (if not using .env file or environment variable)
   ```bash
   python transcribe_audio.py recording.mp3 --api-key your-api-key
   ```
+  
+  **Note**: API key priority order: command-line argument > .env file > environment variable
 
 ### Supported Audio Formats
 
