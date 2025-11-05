@@ -19,6 +19,7 @@ import math
 import shutil
 import time
 import threading
+import sys
 
 # Load environment variables from .env file
 load_dotenv()
@@ -105,7 +106,11 @@ def show_progress_indicator(chunk_num: int, total_chunks: int, stop_event: threa
                            avg_chunk_time: float = None):
     """Show periodic progress messages with progress bars while transcription is in progress."""
     start_time = time.time()
-    iteration = 0
+    lines_printed = 0
+    
+    # ANSI escape codes
+    UP = '\033[F'
+    CLEAR_LINE = '\033[K'
     
     while not stop_event.is_set():
         elapsed = time.time() - start_time
@@ -132,21 +137,33 @@ def show_progress_indicator(chunk_num: int, total_chunks: int, stop_event: threa
         chunk_bar = create_progress_bar(estimated_chunk_progress)
         overall_bar = create_progress_bar(overall_progress)
         
-        # Log progress every 30 seconds or every 5 seconds for first minute
-        if iteration == 0 or elapsed % 30 < 1 or (elapsed < 60 and iteration % 5 == 0):
-            logger.info("")
-            logger.info(f"Chunk {chunk_num}/{total_chunks} Progress:")
-            logger.info(f"  {chunk_bar}")
-            logger.info(f"  Elapsed: {elapsed_min}m {elapsed_sec}s")
-            logger.info("")
-            logger.info(f"Overall Progress ({completed_chunks}/{total_chunks} chunks completed):")
-            logger.info(f"  {overall_bar}")
-            logger.info("")
+        # Move cursor up to overwrite previous lines
+        if lines_printed > 0:
+            sys.stdout.write(UP * lines_printed)
         
-        iteration += 1
-        # Wait for 5 seconds (more frequent updates) or until stopped
-        if stop_event.wait(5):
+        # Print updated progress bars
+        output_lines = []
+        output_lines.append(f"Chunk {chunk_num}/{total_chunks} Progress: {chunk_bar}")
+        output_lines.append(f"  Elapsed: {elapsed_min}m {elapsed_sec}s")
+        output_lines.append(f"Overall Progress ({completed_chunks}/{total_chunks} chunks): {overall_bar}")
+        output_lines.append("")  # Empty line at end
+        
+        for line in output_lines:
+            sys.stdout.write(CLEAR_LINE + line + '\n')
+        
+        sys.stdout.flush()
+        lines_printed = len(output_lines)
+        
+        # Wait for 2 seconds (more frequent updates) or until stopped
+        if stop_event.wait(2):
             break
+    
+    # Clear the progress lines when done
+    if lines_printed > 0:
+        sys.stdout.write(UP * lines_printed)
+        for _ in range(lines_printed):
+            sys.stdout.write(CLEAR_LINE + '\n')
+        sys.stdout.flush()
 
 
 def transcribe_audio(client: OpenAI, audio_path: str, chunk_duration_minutes: int = 20) -> str:
